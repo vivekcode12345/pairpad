@@ -1,382 +1,273 @@
 # PairPad
 
-PairPad is a real-time collaborative coding workspace for live pairing, technical interviews, sandboxed execution, and session replay.
+### Real-time collaborative coding, technical interviews, and session replay — in one browser workspace.
 
-Work together in the same editor, see collaborators as they type, run code without executing it on your machine, and review completed sessions afterward.
+PairPad is a full-stack collaboration platform where developers can edit code together, run programs safely, conduct structured interviews, talk over WebRTC video, and replay the session afterward.
 
-> A full-stack collaborative IDE built with React, Node.js, Socket.IO, Yjs, Monaco Editor, WebRTC, and Wandbox.
+It is designed to feel like a practical engineering product rather than a demo: realtime state synchronization, role-aware workflows, bounded resources, reconnect handling, responsive layouts, and graceful failure states are all part of the implementation.
+
+<p>
+  <a href="https://github.com/vivekcode12345/collaborate-code"><strong>View source on GitHub →</strong></a>
+</p>
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=111827)](https://react.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-4-black?logo=socket.io)](https://socket.io/)
 [![Yjs](https://img.shields.io/badge/Yjs-CRDT-7C3AED)](https://yjs.dev/)
+[![WebRTC](https://img.shields.io/badge/WebRTC-peer--to--peer-333333?logo=webrtc)](https://webrtc.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-## At a glance
+> **Portfolio note:** PairPad demonstrates frontend product thinking, realtime systems design, WebRTC signaling, security-conscious API boundaries, responsive UX, and end-to-end feature ownership.
 
-PairPad solves the problem of coordinating live coding sessions in one browser workspace:
+---
 
-- **Collaborate** in the same Monaco-powered editor with conflict-free Yjs synchronization.
-- **Interview** with private interviewer/candidate flows, timed sessions, submissions, and hidden tests.
-- **Execute** JavaScript, Python, C++, and Java through a server-side Wandbox integration.
-- **Call** teammates through peer-to-peer WebRTC video with Socket.IO signaling and optional TURN.
-- **Replay** recorded coding sessions, including document changes, joins, leaves, language changes, runs, and interview marks.
+## Why recruiters should care
 
-## What makes it resume-worthy
+PairPad brings together several engineering problems that are usually shown in separate projects:
 
-- Designed a real-time multi-user architecture using **Socket.IO rooms**, **Yjs CRDT updates**, and **awareness state** for low-conflict collaborative editing.
-- Built a complete interview workflow with role-aware authorization, interviewer-only configuration, timed sessions, submission cooldowns, hidden tests, and post-session reports.
-- Added a server-side execution boundary so user code runs through a sandbox service instead of directly on the application host.
-- Implemented replay recording with bounded event counts, byte limits, retention windows, rate limiting, and graceful handling of live/truncated recordings.
-- Added WebRTC mesh video calling with mic/camera state, peer lifecycle handling, ICE/TURN configuration, and per-socket signaling limits.
-- Kept the frontend modular with query-based routing, reusable UI components, Monaco editor integration, and shared design tokens.
+- **Realtime collaboration:** concurrent editor changes and presence state synchronize through Yjs and Socket.IO.
+- **Product workflow depth:** normal rooms, interviewer/candidate roles, timers, submissions, reports, and replay are connected end to end.
+- **Browser media engineering:** peer-to-peer audio/video includes device selection, track replacement, mute/camera state, reconnect recovery, ICE configuration, diagnostics, and mobile controls.
+- **Safe execution boundaries:** user programs are sent to Wandbox rather than executed directly inside the application server.
+- **Reliability work:** malformed payload validation, rate limiting, bounded recordings, timeout handling, retry states, stale-request protection, and graceful offline/error UI.
+- **Responsive interaction design:** the room, interview, replay, navbar, drawers, tabs, bottom sheets, safe areas, and touch targets are designed for narrow screens as well as desktop.
 
-## Core stack
+## Product tour
 
-| Layer | Technologies |
+| Experience | What users can do |
 | --- | --- |
-| Frontend | React 19, Vite, Monaco Editor, y-monaco, Socket.IO Client |
-| Collaboration | Yjs CRDT, y-protocols awareness, Socket.IO |
-| Calls | WebRTC peer connections, Socket.IO signaling, STUN/TURN |
-| Backend | Node.js, Express 5, Socket.IO |
-| Execution | Axios + Wandbox compiler/execution API |
-| Delivery | Vite production build, Express static hosting and SPA fallback |
+| **Collaborative room** | Join by room ID, edit together in Monaco, see live users/cursors, change language, run code, and share replay links. |
+| **Interview mode** | Create a private interview, invite a candidate, configure a problem and duration, collaborate in a shared editor, run samples, submit solutions, and review the report. |
+| **Video calling** | Join an optional call from a normal room or interview, toggle mic/camera, select devices, view connection status, recover from reconnects, and use STUN/TURN configuration. |
+| **Session replay** | Reconstruct code changes, joins, leaves, language changes, runs, and interview marks with timeline controls, speed changes, event navigation, and output history. |
+| **Responsive workspace** | Use mobile tabs, drawers, bottom sheets, safe-area spacing, touch-friendly controls, and landscape layouts without changing collaboration behavior. |
 
-## Resume-ready project description
+## Technical highlights
 
-> **PairPad — Real-time collaborative coding and interview platform**
-> Built a full-stack browser IDE with React, Node.js, Socket.IO, Yjs CRDT synchronization, Monaco Editor, WebRTC video calling, sandboxed multi-language execution, interview workflows, and session replay. Implemented role-aware interview authorization, hidden-test judging, bounded replay storage, rate limiting, ICE/TURN configuration, and responsive reusable UI components.
+### Realtime collaboration
 
-## Why PairPad
+- Monaco Editor with Yjs CRDT synchronization through `y-monaco`.
+- Awareness state for collaborators, cursors, selections, and presence.
+- Socket.IO rooms for low-latency room and interview events.
+- Shared frontend socket lifecycle with reconnect handling.
+- Query-driven navigation for room, interview, replay, and home experiences.
 
-- **Collaborative rooms** — Join a room with a name and room ID, then edit together in real time.
-- **Conflict-free synchronization** — Yjs CRDT updates keep concurrent edits mergeable.
-- **Live presence** — See collaborators, cursor positions, selections, and names.
-- **Sandboxed execution** — Run JavaScript, Python, C++, and Java with stdin support through the backend execution service.
-- **Interview mode** — Create private interviewer links, configure a problem and timer, and judge submissions against hidden test cases.
-- **Session replay** — Record room activity and replay finished sessions from a shareable room link.
-- **Light theme** — A consistent light workspace across the Home, room, interview, and replay flows.
-- **Responsive Home experience** — The landing page includes navigation, quick actions, product explanations, and mobile layouts.
+### Structured technical interviews
 
-## Screens and workflows
+- Separate interviewer and candidate flows.
+- Private interviewer/candidate keys and role-aware server authorization.
+- Problem selection, allowed durations, countdown state, submission limits, cooldowns, and judging.
+- Candidate confidentiality: hidden test inputs and expected outputs stay server-side.
+- Interviewer report with submissions, verdicts, final code, replay access, JSON download, and print support.
+- Interview video dock that stays mounted across lobby, running, mobile tab changes, and ended/report states.
 
-### Join or create a room
+### WebRTC calling
 
-1. Enter your name.
-2. Enter an existing room ID or generate one.
-3. Join the room.
+- Peer-to-peer mesh calling with Socket.IO signaling.
+- Camera and microphone permission flow initiated by an explicit user gesture.
+- Mic/camera toggles, mute indicators, device enumeration, device persistence, and track replacement.
+- Remote audio autoplay recovery and user unlock action.
+- ICE server loading with STUN fallback and optional static or time-limited TURN credentials.
+- Connection quality diagnostics, reconnect/ICE restart handling, mic-level meter, and track-ended recovery.
+- Responsive call UI for normal rooms and interviews, including mobile drawers/sheets and desktop dock behavior.
 
-The room URL uses the existing format:
+### Replay and reliability
 
-```text
-/?room=<room-id>&name=<display-name>
-```
-
-### Start an interview
-
-1. Enter the interviewer’s name.
-2. Create an interview.
-3. Share the private candidate link.
-4. Configure the problem and timer.
-5. Start the interview and review submissions.
-
-The interviewer key and name are stored locally per interview room so the interviewer can reconnect to the session.
-
-### Watch a replay
-
-Enter a completed room ID to open its replay:
-
-```text
-/?replay=<room-id>
-```
-
-### Interview routes
-
-Interview sessions use the existing query format:
-
-```text
-/?interview=<room-id>
-```
-
-## Video calls
-
-Video calls are peer-to-peer WebRTC mesh sessions established through Socket.IO signaling. Each participant connects to every other peer; the mesh scales well for about 4-5 participants. The UI provides mic and camera toggles, mute indicators, and a "Leave call" button.
-
-- **How to start**: Open two (or more) tabs with the same `?room=<id>&name=<name>` query, click "Enable video" (or "Join call"), and allow microphone/camera permission.
-- **TURN configuration**: The backend reads `TURN_URLS` (comma-separated), `TURN_SECRET` (enables short-lived credentials), and `TURN_USERNAME`/`TURN_CREDENTIAL` (static fallback). By default only STUN is provided via `GET /api/ice-config`. To use TURN, set the env variables and restart the backend; the ice-config endpoint will then include TURN server entries with appropriate credentials.
-- **How to test**: Open two tabs in the same room with headphones to avoid feedback; then try two different network profiles (e.g., home Wi-Fi vs mobile hotspot) to verify TURN traversal. The localStream should have `videoWidth > 0` once the remote peer's video track is received.
-
-### Socket events (WebRTC mesh)
-
-The following Socket.IO events are used for video call signaling. All names are confirmed against `Backend/index.js`:
-
-| Event | Payload | Description |
-|---|---|---|
-| `video-join` | `{ audio: boolean, video: boolean }` | Client joins the call; server replies with `video-peers` and broadcasts `video-peer-joined` to others |
-| `video-leave` | (none) | Client leaves the call; server broadcasts `video-peer-left` for the departing member |
-| `video-state` | `{ audio: boolean, video: boolean }` | Updates the caller's audio/video flags; server broadcasts `video-peer-state` to others |
-| `video-peers` | `{ id, name, audio, video }[]` | Reply to `video-join` listing all current call members |
-| `video-peer-joined` | `{ id, name, audio, video }` | Broadcast when a new member joins the call (others' side) |
-| `video-peer-left` | `{ id }` | Broadcast when a member leaves or disconnects |
-| `video-peer-state` | `{ id, audio, video }` | Broadcast when a member toggles mic/camera |
-
-Real-time room and interview operations use Socket.IO rather than REST endpoints.
-
-### HTTP API (updated)
-
-The frontend also uses these HTTP endpoints for post-session data:
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/api/replay/:roomId` | Fetch a finished room recording |
-| `GET` | `/api/interview/:roomId/report` | Fetch a finished interview report |
-| `GET` | `/api/ice-config` | ICE configuration (STUN by default; TURN when `TURN_URLS`/`TURN_SECRET` are set) |
-
-Security and resource limits
-
-PairPad includes server-side safeguards for the existing workflows:
-
-- Code and binary update payload limits.
-- Replay event and recording-size limits.
-- Replay and report rate limiting.
-- Interview submission limits and cooldowns.
-- Hidden interview tests remain server-side.
-- Input and output are bounded before being returned to clients.
-
-Code execution depends on the public Wandbox service. Its availability and startup capacity can affect execution and judging results; infrastructure failures are handled separately from ordinary compile or answer failures.
+- Bounded replay event counts and recording bytes.
+- Retention and finished-recording limits.
+- Separate replay/report rate limiting with `Retry-After` responses.
+- Input validation for room IDs, replay IDs, signaling payloads, and oversized data.
+- Explicit handling for invalid IDs, missing recordings, rate limits, offline requests, timeouts, and server errors.
+- Replay intentionally records coding/session events, not video media streams.
 
 ## Architecture
 
-PairPad is a small full-stack JavaScript application:
-
-```text
-PairPad/
-├── Backend/
-│   ├── index.js        Server bootstrap and Socket.IO room coordination
-│   ├── config/         Environment-backed limits and service constants
-│   ├── routes/         HTTP API and static frontend routes
-│   ├── services/       External execution services such as Wandbox
-│   ├── utils/          Shared validation and security helpers
-│   └── problems.js     Interview problem definitions and test data
-├── Frontend/
-│   ├── src/
-│   │   ├── App.jsx     Query-parameter router
-│   │   ├── Home.jsx    Landing page and existing Home workflows
-│   │   ├── Room.jsx    Collaborative room UI
-│   │   ├── Interview.jsx
-│   │   ├── Replay.jsx
-│   │   ├── socket.js   Shared Socket.IO client
-│   │   ├── yjsProvider.js
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   └── styles/
-│   ├── vite.config.js  Vite development server and backend proxy
-│   └── package.json
-├── package.json
-└── README.md
-```
-
-### System design
-
 ```mermaid
 flowchart LR
-  Browser[Browser]
-  Home[Home / App Router]
-  Room[Room Workspace]
-  Interview[Interview Workspace]
-  Replay[Replay Viewer]
-  Socket[Socket.IO connection]
-  Server[Backend server]
-  Rooms[(In-memory rooms)]
+  Browser[React browser client]
+  Router[Query-based app router]
+  Room[Collaborative room]
+  Interview[Interview workspace]
+  Replay[Replay viewer]
+  Socket[Socket.IO]
+  Server[Node.js + Express + Socket.IO]
   Yjs[Yjs document + awareness]
-  ReplayStore[(Finished recordings)]
-  Reports[(Finished interview reports)]
-  Api[Express API routes]
-  Wandbox[Wandbox execution API]
+  Memory[(Bounded in-memory rooms)]
+  API[Replay / report / ICE API]
+  Sandbox[Wandbox execution service]
+  Media[WebRTC media peers]
 
-  Browser --> Home
-  Home --> Room
-  Home --> Interview
-  Home --> Replay
+  Browser --> Router
+  Router --> Room
+  Router --> Interview
+  Router --> Replay
   Room <--> Socket
   Interview <--> Socket
   Socket <--> Server
-  Server <--> Rooms
-  Rooms <--> Yjs
-  Server --> ReplayStore
-  Server --> Reports
-  Replay --> Api
-  Interview --> Api
-  Api --> ReplayStore
-  Api --> Reports
-  Server --> Wandbox
+  Server <--> Memory
+  Server <--> Yjs
+  Room <--> Media
+  Interview <--> Media
+  Replay --> API
+  Interview --> API
+  API --> Server
+  Server --> Sandbox
 ```
 
-### Collaboration flow
+### Repository structure
 
-```mermaid
-sequenceDiagram
-  participant UserA as User A
-  participant Client as React client
-  participant Server as Backend
-  participant UserB as User B
-  participant Sandbox as Wandbox
-
-  UserA->>Client: Join room
-  Client->>Server: join(roomId, userName)
-  Server-->>Client: yjs-init + room participants
-  Server-->>UserB: user-joined + room participants
-  UserA->>Client: Edit code or awareness state
-  Client->>Server: yjs-update / awareness-update
-  Server-->>UserB: Relayed collaboration update
-  UserA->>Client: Run code
-  Client->>Server: compileCode(input)
-  Server->>Sandbox: Execute current Yjs document
-  Sandbox-->>Server: Program output
-  Server-->>Client: codeResponse(output)
-  Server->>Server: Record room event
+```text
+Collaborate-code/
+├── Backend/
+│   ├── index.js                 Socket.IO events and server lifecycle
+│   ├── config/constants.js      Limits, timeouts, and feature constants
+│   ├── routes/api.js            Replay, report, and ICE endpoints
+│   ├── services/wandbox.js      External code execution and judging
+│   ├── utils/validation.js      Validation and timing-safe helpers
+│   └── problems.js              Interview problem definitions
+├── Frontend/
+│   ├── src/App.jsx              Query-based screen routing
+│   ├── src/Home.jsx             Landing page and entry workflows
+│   ├── src/Room.jsx             Collaborative room lifecycle
+│   ├── src/Interview.jsx        Interview lifecycle and editor
+│   ├── src/Replay.jsx           Replay timeline and viewer
+│   ├── src/components/          Reusable UI, video, navbar, and dock components
+│   ├── src/hooks/useCall.js     Shared WebRTC call engine
+│   ├── src/yjsProvider.js       Yjs document/socket integration
+│   └── src/styles/              Design system and responsive layouts
+├── package.json                 Backend scripts and dependencies
+└── README.md
 ```
 
-### Module ownership
+## Stack
 
-| Area | Owns | Main entry points |
-| --- | --- | --- |
-| Routing | Query-based screen selection | `Frontend/src/App.jsx` |
-| Room UI | Editor, participants, video controls, and panels | `Frontend/src/Room.jsx`, `Frontend/src/components/` |
-| Collaboration | Socket.IO events and Yjs synchronization | `Backend/index.js`, `Frontend/src/yjsProvider.js` |
-| HTTP API | Replay, interview reports, and static frontend delivery | `Backend/routes/api.js` |
-| Execution | Code execution and interview judging requests | `Backend/services/wandbox.js` |
-| Limits and validation | Environment limits, payload validation, and timing-safe keys | `Backend/config/constants.js`, `Backend/utils/validation.js` |
+| Layer | Technologies |
+| --- | --- |
+| UI | React 19, CSS custom properties, responsive CSS |
+| Editor | Monaco Editor, `@monaco-editor/react` |
+| Realtime state | Yjs, y-monaco, y-protocols, Socket.IO |
+| Calling | WebRTC, STUN/TURN, Socket.IO signaling |
+| Backend | Node.js, Express 5, Socket.IO |
+| Execution | Axios + Wandbox API |
+| Tooling | Vite, ESLint, npm |
 
-### Frontend
+## Run locally
 
-- React 19
-- Vite
-- Monaco Editor
-- Yjs and y-monaco
-- Socket.IO client
-- CSS custom properties for the light design system and editor themes
+### Requirements
 
-### Backend
-
-- Node.js with Express
-- Socket.IO for room collaboration and interview events
-- Yjs document synchronization and awareness updates
-- In-memory active rooms and finished recordings
-- Modular Axios integration with Wandbox for code execution and judging
-
-The current server keeps active room state and finished recordings in memory. Restarting the backend clears that in-memory state.
-
-## Important server events
-
-The frontend and backend communicate through the existing Socket.IO protocol. Main event families include:
-
-- Normal rooms: `join`, `leave-room`, `yjs-update`, `awareness-update`, `languageChange`, `compileCode`
-- Interviews: `create-interview`, `join-interview`, `interview-configure`, `interview-start`, `interview-end`, `interview-submit`
-- Connection and state updates: `connect`, `disconnect`, `yjs-init`, `interview-state`, `codeResponse`
-
-These event names and payload contracts are part of the application behavior and should not be changed casually.
-
-## Requirements
-
-- Node.js 20 or newer is recommended.
+- Node.js 20+
 - npm
-- Network access for:
-  - Wandbox code execution and judging
-  - Google Fonts in the default development HTML
+- Network access for Wandbox execution/judging
 
-## Installation
-
-Clone the repository and install both workspaces:
+### Install
 
 ```bash
-git clone <your-repository-url>
-cd Collaborate-code
+git clone https://github.com/vivekcode12345/collaborate-code.git
+cd collaborate-code
 npm install
 cd Frontend
 npm install
 cd ..
 ```
 
-## Environment variables
+### Start development servers
 
-Copy the example file:
-
-```bash
-cp Frontend/.env.example Frontend/.env
-```
-
-Available frontend variables:
-
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `VITE_SOCKET_URL` | Socket.IO backend URL when the frontend is hosted separately | Empty; Vite proxy is used locally |
-| `VITE_GITHUB_URL` | GitHub link shown in the Home footer and navbar | `https://github.com/vivekcode12345` |
-
-Backend variables:
-
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `PORT` | HTTP and Socket.IO server port | `5000` |
-| `ALLOWED_ORIGIN` | Socket.IO CORS origin | `*` |
-| `REPLAY_MAX_EVENTS` | Maximum replay events retained per recording | `20000` |
-| `REPLAY_RATE_MAX` | Replay API requests allowed per rate-limit window | `20` |
-| `REPLAY_RATE_WINDOW_MS` | Replay API rate-limit window | `60000` |
-| `INTERVIEW_MAX_SUBMISSIONS` | Maximum submissions per interview | `5` |
-
-Additional interview limits are defined in `Backend/index.js` and use safe defaults when not configured.
-
-## Development
-
-Start the backend from the repository root:
+Terminal 1 — backend:
 
 ```bash
 npm start
 ```
 
-Start the Vite frontend in a second terminal:
+Terminal 2 — frontend:
 
 ```bash
 cd Frontend
 npm run dev
 ```
 
-Open:
+Open [http://localhost:5173](http://localhost:5173).
+
+Vite proxies `/socket.io` and `/api` to `http://localhost:5000` during local development.
+
+### Useful scripts
+
+```bash
+# Repository root
+npm start
+npm run dev
+npm run build
+
+# Frontend
+cd Frontend
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
+
+## Environment configuration
+
+Copy the frontend example file when needed:
+
+```bash
+cp Frontend/.env.example Frontend/.env
+```
+
+### Frontend
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SOCKET_URL` | Backend URL when the frontend is hosted separately; leave empty for local Vite proxying. |
+| `VITE_GITHUB_URL` | Optional GitHub URL displayed in the Home footer/navbar. |
+
+### Backend
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Server port; defaults to `5000`. |
+| `ALLOWED_ORIGIN` | Socket.IO CORS origin; defaults to `*` for local development. |
+| `TURN_URLS` | Comma-separated `turn:`/`turns:` server URLs. |
+| `TURN_SECRET` | Enables short-lived HMAC-SHA1 TURN credentials. |
+| `TURN_USERNAME` / `TURN_CREDENTIAL` | Static TURN credentials when `TURN_SECRET` is not used. |
+| `REPLAY_MAX_EVENTS` | Maximum retained replay events. |
+| `REPLAY_RATE_MAX` / `REPLAY_RATE_WINDOW_MS` | Replay/report API rate-limit settings. |
+| `INTERVIEW_MAX_SUBMISSIONS` | Submission cap per interview. |
+
+## Main routes and APIs
+
+### Browser routes
 
 ```text
-http://localhost:5173
+/?room=<room-id>&name=<display-name>
+/?interview=<room-id>
+/?replay=<room-id>
 ```
 
-During development, Vite proxies `/socket.io` and `/api` requests to `http://localhost:5000`.
+### HTTP endpoints
 
-For automatic backend restarts:
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/replay/:roomId` | Fetch a finished room recording. |
+| `GET` | `/api/interview/:roomId/report` | Fetch a finished interview report. |
+| `GET` | `/api/ice-config` | Return STUN/TURN configuration for WebRTC. |
 
-```bash
-npm run dev
-```
+Realtime room, interview, and video operations use Socket.IO.
 
-## Production build
+## Engineering safeguards
 
-Build the frontend:
-
-```bash
-cd Frontend
-npm run build
-```
-
-Or use the root build command:
-
-```bash
-npm run build
-```
-
-The root build installs dependencies, builds the frontend, and produces the Vite output in `Frontend/dist`.
-
-The backend serves the built frontend and provides SPA fallback handling for the query-parameter routes.
+- Server-side payload validation and bounded update sizes.
+- Replay event, byte, retention, and finished-recording limits.
+- Separate rate limiters for replay/report and ICE configuration requests.
+- Per-socket video signaling rate limits.
+- Interview submission caps, cooldowns, and judge timeouts.
+- Timing-safe comparison for protected interviewer/candidate keys.
+- Hidden interview tests never sent to the candidate.
+- Explicit error states instead of silent success fallbacks.
+- In-memory state is bounded and intentionally cleared when the backend restarts.
 
 ## Validation
 
-Run the available frontend checks:
+The current frontend validation commands are:
 
 ```bash
 cd Frontend
@@ -384,71 +275,44 @@ npm run lint
 npm run build
 ```
 
-Backend syntax can be checked with:
+Browser smoke validation has covered:
 
-```bash
-node --check Backend/index.js
-```
+- Two-party interview audio/video with fake camera and microphone streams.
+- Remote video frame progression and inbound audio bytes/energy.
+- Interview lobby-to-running call persistence.
+- Mobile portrait/landscape geometry and zero horizontal overflow.
+- Candidate DOM confidentiality checks.
+- Browser page-error and console-error scans.
+- Normal-room call regression checks.
 
-There is currently no automated test suite configured in the repository. Manual smoke testing should cover:
+Real devices, echo cancellation in a physical environment, Safari/Firefox behavior, Bluetooth headsets, mobile software keyboards, and TURN relay traversal require manual or environment-specific validation.
 
-1. Home page at desktop and mobile widths.
-2. Room ID generation and room joining.
-3. Two browser windows editing the same room.
-4. Code execution for each supported language.
-5. Interview creation, candidate joining, submission, and report access.
-6. Replay creation and playback.
-7. Light-theme rendering across all application flows.
+## Product decisions worth discussing
 
-## API endpoints
+- **Why Yjs?** CRDT-based updates make simultaneous editing mergeable without a central per-keystroke conflict resolver.
+- **Why WebRTC mesh?** It keeps media peer-to-peer and avoids a media server for the small interview-room use case.
+- **Why Wandbox?** It provides a sandboxed execution boundary instead of running untrusted code directly on the application host.
+- **Why in-memory state?** The project prioritizes a focused, deployable prototype architecture with explicit bounds; durable persistence can be added as a next step.
 
-The frontend uses these HTTP endpoints for post-session data:
+## Roadmap
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/replay/:roomId` | Fetch a finished room recording |
-| `GET` | `/api/interview/:roomId/report` | Fetch a finished interview report |
+- Add persistent storage for rooms, recordings, reports, and interview metadata.
+- Add automated CI coverage for Socket.IO workflows and API limits.
+- Add a media-server option for larger calls beyond mesh-friendly group sizes.
+- Add authenticated accounts and project/session history.
+- Add deployment presets with production CORS, secrets, logging, and observability.
 
-Real-time room and interview operations use Socket.IO rather than REST endpoints.
+## About the project
 
-## Security and resource limits
+PairPad was built to explore the intersection of collaborative editing, realtime systems, browser media, developer tooling, and product-quality UX.
 
-PairPad includes server-side safeguards for the existing workflows:
+If you are reviewing this project, the best walkthrough is:
 
-- Code and binary update payload limits.
-- Replay event and recording-size limits.
-- Replay and report rate limiting.
-- Interview submission limits and cooldowns.
-- Hidden interview tests remain server-side.
-- Input and output are bounded before being returned to clients.
+1. Open two browser contexts and join the same room.
+2. Edit the Monaco document from both sides.
+3. Join the video call and test mute/camera/device controls.
+4. Create an interview and open the candidate link separately.
+5. Run a sample, submit a solution, and inspect the report.
+6. Open the replay and scrub through the recorded coding session.
 
-Code execution depends on the public Wandbox service. Its availability and startup capacity can affect execution and judging results; infrastructure failures are handled separately from ordinary compile or answer failures.
-
-## Design system
-
-The frontend uses shared CSS tokens for:
-
-- Warm gold accents
-- Light and dark surfaces
-- Text and muted-text contrast
-- Border radii and spacing
-- Control heights
-- Shadows
-- Syntax highlighting
-
-Home-only presentation is split across reusable components such as the navbar, command palette, hero preview, feature sections, how-it-works section, and CTA band. Existing Room, Interview, and Replay functionality continues to use the shared application components and legacy styles where required.
-
-## Contributing
-
-When making changes:
-
-1. Preserve Socket.IO event names and payloads.
-2. Preserve room, interview, and replay URL formats.
-3. Do not expose hidden tests or interviewer-only data to candidates.
-4. Keep changes scoped to the relevant screen or subsystem.
-5. Run lint, build, and the relevant manual workflow checks.
-6. Do not commit secrets or local `.env` files.
-
-## License
-
-This repository does not currently declare a project-specific open-source license. Add an explicit license before publishing PairPad for external redistribution.
+**Built for thoughtful technical conversations.**

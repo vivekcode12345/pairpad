@@ -17,6 +17,7 @@
 .cc-video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .cc-video-tile { position: relative; display: flex; min-height: 78px; align-items: flex-end; justify-content: center; overflow: hidden; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-3); }
 .cc-video-tile video { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.cc-visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none; }
 .cc-video-tile .cc-avatar { width: 34px; height: 34px; margin-bottom: 18px; }
 .cc-video-tile span { position: relative; z-index: 1; width: 100%; overflow: hidden; padding: 4px 5px; color: #fff; background: rgb(24 24 23 / 66%); font-size: .64rem; text-overflow: ellipsis; white-space: nowrap; }
 .cc-video-actions { display: flex; gap: 6px; margin-top: var(--space-3); }
@@ -29,6 +30,14 @@
 .cc-person { display: flex; align-items: center; gap: var(--space-2); color: var(--text); font-size: .84rem; }
 .cc-you { color: var(--text-muted); font-size: .72rem; }
 .cc-empty { color: var(--text-muted); font-size: .8rem; }
+.cc-video-banner { margin-top: 8px; padding: 8px; border: 1px solid var(--accent); border-radius: 6px; color: var(--text); background: var(--surface-2); font-size: .76rem; }
+.cc-video-devices { display: grid; gap: 8px; margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+.cc-video-devices label { display: grid; gap: 4px; color: var(--text-muted); font-size: .72rem; }
+.cc-video-devices select { min-height: 36px; width: 100%; }
+.cc-video-preview { width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; }
+.cc-mic-meter { height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+.cc-mic-meter span { display: block; height: 100%; background: var(--success); transition: width 100ms linear; }
+.cc-video-status { z-index: 2; border: 0; color: #fff; background: rgb(24 24 23 / 66%); font-size: .64rem; cursor: pointer; }
 .cc-workspace { display: flex; flex: 1; min-width: 0; min-height: 0; flex-direction: column; }
 .cc-editor-toolbar { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 8px var(--space-4); border-bottom: 1px solid var(--border); background: var(--surface); }
 .cc-toolbar-select { width: 150px; padding: 0 34px 0 12px; border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); border-radius: 10px; color: var(--accent-ink); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface-2)); font-size: .82rem; font-weight: 700; box-shadow: 0 2px 8px rgb(184 117 22 / 10%); }

@@ -5,6 +5,8 @@ import socket from './socket';
 import { createSession } from './yjsProvider';
 import { TEMPLATES, isDefaultTemplate } from './templates';
 import { updateRemoteCursorStyles, removeRemoteCursorStyles } from './remoteCursors';
+import { useCall } from './hooks/useCall';
+import InterviewCallDock from './components/InterviewCallDock';
 import { HomeLink } from './components/ui';
 import './monacoSetup';
 import './App.css';
@@ -140,6 +142,7 @@ export default function Interview({ roomId }) {
   const [duration, setDuration] = useState(45);
   const [joinStarted, setJoinStarted] = useState(false);
   const [reconnecting, setReconnecting] = useState(!socket.connected);
+  const [callRoomReady, setCallRoomReady] = useState(false);
   const [mobileTab, setMobileTab] = useState('code');
   const sessionRef = useRef(null);
   const bindingRef = useRef(null);
@@ -155,6 +158,8 @@ export default function Interview({ roomId }) {
   const remaining = state?.endsAt
     ? Math.max(0, state.endsAt - (now + clockOffset))
     : null;
+  const call = useCall({ socket, participants: [], roomReady: callRoomReady });
+  const callDock = <InterviewCallDock call={call} role={isInterviewer ? 'interviewer' : 'candidate'} userName={userName} ended={status === 'ended' || !!ended} />;
 
   const refreshCursors = useCallback(() => updateRemoteCursorStyles(sessionRef.current), []);
   const destroySession = useCallback(() => {
@@ -169,6 +174,7 @@ export default function Interview({ roomId }) {
     if (!info?.userName) return;
     setJoinStarted(true);
     joinInfoRef.current = info;
+    setCallRoomReady(false);
     if (!sessionRef.current) {
       sessionRef.current = createSession(socket, info.userName);
       sessionRef.current.awareness.on('change', refreshCursors);
@@ -184,6 +190,7 @@ export default function Interview({ roomId }) {
         destroySession();
         return;
       }
+      setCallRoomReady(true);
       if (ack.role === 'candidate' && ack.candidateKey) {
         sessionStorage.setItem(`candidate:${roomId}`, JSON.stringify({
           userName: info.userName,
@@ -226,6 +233,7 @@ export default function Interview({ roomId }) {
       if (joinInfoRef.current) join(joinInfoRef.current);
     };
     const onDisconnect = () => setReconnecting(true);
+    const onSocketDisconnect = () => { setCallRoomReady(false); onDisconnect(); };
     socket.on('interview-state', onState);
     socket.on('interview-ended', onEnded);
     socket.on('submission-result', onResult);
@@ -237,7 +245,7 @@ export default function Interview({ roomId }) {
     socket.on('codeRunning', onRunning);
     socket.on('codeResponse', onResponse);
     socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
+    socket.on('disconnect', onSocketDisconnect);
     return () => {
       socket.off('interview-state', onState);
       socket.off('interview-ended', onEnded);
@@ -250,7 +258,7 @@ export default function Interview({ roomId }) {
       socket.off('codeRunning', onRunning);
       socket.off('codeResponse', onResponse);
       socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
+      socket.off('disconnect', onSocketDisconnect);
     };
   }, [isInterviewer, join]);
 
@@ -433,6 +441,7 @@ export default function Interview({ roomId }) {
             </section>
           )}
         </main>
+        {callDock}
       </div>
     );
   }
@@ -507,6 +516,7 @@ export default function Interview({ roomId }) {
           <aside className="iv-participants"><h3>Participants</h3>{users.map((user, i) => <div key={`${user}-${i}`}>{user}</div>)}</aside>
         </div>
       )}
+      {callDock}
     </div>
   );
 }
