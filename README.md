@@ -287,6 +287,53 @@ Browser smoke validation has covered:
 
 Real devices, echo cancellation in a physical environment, Safari/Firefox behavior, Bluetooth headsets, mobile software keyboards, and TURN relay traversal require manual or environment-specific validation.
 
+## Run with Docker
+
+### Build the image
+
+```bash
+docker build -t pairpad .
+```
+
+This runs a multi-stage build: the frontend is built with Vite, then the production server image copies only the server code and the built client assets.
+
+### Run with Docker
+
+Copy the example env file (it is git-ignored, so it will not be committed):
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` as needed, then run:
+
+```bash
+docker run -p 5000:5000 --env-file .env pairpad
+```
+
+Open [http://localhost:5000](http://localhost:5000).
+
+### Run with Compose
+
+```bash
+docker compose up
+```
+
+This builds the image and starts the container on port 5000. Environment variables are loaded from `.env` (git-ignored).
+
+### Required environment variables
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `PORT` | Server port | `5000` |
+| `ALLOWED_ORIGIN` | Socket.IO CORS origin | `*` |
+| `TURN_URLS` | Comma-separated `turn:`/`turns:` URLs | (empty → STUN only) |
+| `TURN_SECRET` | Enables short-lived HMAC-SHA1 TURN credentials | (empty) |
+| `TURN_USERNAME` / `TURN_CREDENTIAL` | Static TURN fallback credentials | (empty) |
+| `VITE_SOCKET_URL` | Frontend socket URL; only needed if frontend is served separately | `/` (same origin) |
+
+No secrets are stored in any tracked file.
+
 ## Product decisions worth discussing
 
 - **Why Yjs?** CRDT-based updates make simultaneous editing mergeable without a central per-keystroke conflict resolver.
